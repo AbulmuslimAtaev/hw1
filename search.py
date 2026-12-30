@@ -1,7 +1,9 @@
 """Поиск по чанкам и ранжирование разделов."""
 from dataclasses import dataclass
 
-from config import CHUNK_SIZE, METHODS, PARENT_PENALTY
+CHUNK_SIZE = 200
+PARENT_PENALTY = 0.05
+METHODS = ("baseline", "structure-aware")
 
 
 @dataclass
@@ -44,7 +46,7 @@ def make_chunks(sections, method, size=CHUNK_SIZE):
 
 
 def aggregate(sections, chunks, scores, method, penalty=PARENT_PENALTY):
-    """Сначала берём максимум по чанкам раздела, затем учитываем его потомков."""
+    """Берём максимум по чанкам. В structure-aware учитываем ещё и оценки потомков."""
     if len(chunks) != len(scores) or method not in METHODS:
         raise ValueError("Некорректные данные для агрегации")
     own = {}
@@ -80,3 +82,14 @@ def search(sections, chunks, vectors, query_vector, method):
     """После нормировки скалярное произведение равно косинусному сходству."""
     scores = [sum(a * b for a, b in zip(query_vector, vec, strict=True)) for vec in vectors]
     return aggregate(sections, chunks, scores, method)
+
+
+def predict(sections, vectors, queries):
+    chunks = {m: make_chunks(sections, m) for m in METHODS}
+    found = {}
+    for qid, query_vec in queries.items():
+        found[qid] = {
+            m: search(sections, chunks[m], vectors[m], query_vec, m)[:10]
+            for m in METHODS
+        }
+    return chunks, found

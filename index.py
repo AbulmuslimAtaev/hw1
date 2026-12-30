@@ -1,16 +1,29 @@
-"""Векторы E5 для фрагментов руководства и вопросов."""
+"""Извлечение разделов из PDF и построение индекса E5."""
 import gzip
 import hashlib
 import json
 import re
+import shutil
+import subprocess
+import urllib.request
+from contextlib import closing
+from pathlib import Path
 
-from config import (CHUNK_SIZE, DATA, METHODS, MODEL_ID, MODEL_SHA, MODEL_URL,
-                    PDF_SHA, REVISION, TOKENIZER_SHA)
-from corpus import extract, fetch
-from search import make_chunks
+from search import CHUNK_SIZE, METHODS, make_chunks
 
+DATA = Path(__file__).resolve().parent / "data"
+CACHE = DATA / ".cache"
 META = DATA / "sections.json"
 INDEX = DATA / "vectors.json.gz"
+
+PDF_URL = "https://repo.postgrespro.ru/doc/pgsql/17.6/ru/postgres-A4.pdf"
+PDF_SHA = "7933302998e178d3f7107d7bb44029f16d81551365a5252fd05d3e06ed9a06ae"
+FIRST_PAGE, LAST_PAGE = 76, 158  # В печатной версии это страницы с 48-й по 130-ю.
+MODEL_ID = "Xenova/multilingual-e5-small"
+REVISION = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+MODEL_URL = f"https://huggingface.co/{MODEL_ID}/resolve/{REVISION}"
+MODEL_SHA = "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+TOKENIZER_SHA = "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
 
 
 def signature(sections, queries):
@@ -27,6 +40,92 @@ def read_index(queries):
     if signature(sections, queries) != vectors["signature"]:
         raise ValueError("Индекс устарел. Запустите run.py --rebuild.")
     return sections, vectors
+
+
+def fetch(url, name, sha256):
+    """Проверяем SHA-256 даже у файлов, которые уже есть на диске."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / name
+    candidate = path
+    if not path.exists():
+        candidate = path.with_suffix(".part")
+        print(f"Загружаю {name}...", flush=True)
+        # curl использует системное хранилище сертификатов на macOS.
+        if shutil.which("curl"):
+            subprocess.run(["curl", "-L", "--fail", "--silent", "--show-error",
+                            "--retry", "2", "--max-time", "180", url, "-o", str(candidate)],
+                           check=True)
+        else:
+            with urllib.request.urlopen(url, timeout=120) as src, candidate.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+    with candidate.open("rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    if digest != sha256:
+        raise ValueError(f"У файла {name} другая контрольная сумма. Проверьте источник {url}")
+    if candidate != path:
+        candidate.replace(path)
+    return path
+
+
+def normalise(text):
+    return " ".join(text.replace("\x02", "").split())
+
+
+def page_text(doc, page_no):
+    """В этом PDF символ 0x02 отмечает перенос слова."""
+    with closing(doc[page_no - 1]) as page:
+        lines = page.get_textpage().get_text_bounded().splitlines()
+    if lines[0].strip() in ("Определение данных", "Модификация данных", "Запросы"):
+        lines.pop(0)
+    text = " ".join(lines).strip()
+    footer = str(page_no - 28)
+    if not text.endswith(footer):
+        raise ValueError(f"Неожиданный колонтитул, страница {page_no}")
+    text = text[:-len(footer)].rstrip()
+    # Последнее слово может продолжаться на следующей странице.
+    return normalise(text) + ("" if text.endswith("\x02") else " ")
+
+
+def extract():
+    import pypdfium2 as pdf
+    path = fetch(PDF_URL, "postgres-A4.pdf", PDF_SHA)
+    with pdf.PdfDocument(path) as doc:
+        pages = {n: page_text(doc, n) for n in range(FIRST_PAGE, LAST_PAGE + 1)}
+        offsets, parts, start = {}, [], 0
+        for n, text in pages.items():
+            offsets[n] = start
+            parts.append(text)
+            start += len(text)
+        whole = "".join(parts)
+        nodes = []
+        for mark in doc.get_toc(max_depth=7):
+            dest = mark.get_dest()
+            if dest is None or dest.get_index() is None:
+                continue
+            n = dest.get_index() + 1
+            if n not in pages:
+                continue
+            heading = normalise(mark.get_title())
+            match = re.fullmatch(r"(?:Глава )?([567](?:\.\d+)*)\. (.+)", heading)
+            if not match or pages[n].count(heading) != 1:
+                raise ValueError(f"Неоднозначный заголовок на странице {n}: {heading}")
+            sid, title = match.groups()
+            begin = offsets[n] + pages[n].index(heading)
+            nodes.append((begin, n, sid, title, len(heading)))
+
+    sections = []
+    for i, (begin, n, sid, title, size) in enumerate(nodes):
+        end = nodes[i + 1][0] if i + 1 < len(nodes) else len(whole)
+        if end < begin + size:
+            raise ValueError("Нарушен порядок заголовков")
+        last = max(p for p, off in offsets.items() if off < end)
+        # Текст подраздела не дублируем в родительском разделе.
+        sections.append(dict(section_id=sid, parent_id=sid.rpartition(".")[0] or None,
+                             title=title, first_page=n, last_page=last,
+                             text=whole[begin + size:end].strip()))
+    if len(sections) != 83 or nodes[0][0] != 0:
+        raise ValueError("В выбранных главах ожидается 83 раздела")
+    return sections
 
 
 class Encoder:
@@ -68,7 +167,7 @@ class Encoder:
 
 
 def prepare_sections(corpus, tokenizer):
-    """Длины разделов позволяют восстановить их границы в потоке токенов."""
+    """Объединяем токены разделов в порядке оглавления и запоминаем длину каждого."""
     sections, tokens = [], []
     known = {s["section_id"] for s in corpus}
     for node in corpus:
@@ -88,9 +187,8 @@ def prepare_sections(corpus, tokenizer):
 
 def build_index(queries):
     """Сохраняем векторы чанков и вопросов для повторных запусков."""
-    corpus = extract()
     model = Encoder()
-    sections, tokens = prepare_sections(corpus, model.tok)
+    sections, tokens = prepare_sections(extract(), model.tok)
     vectors = {"signature": signature(sections, queries)}
     for method in METHODS:
         chunks = make_chunks(sections, method)

@@ -4,11 +4,38 @@ import csv
 import json
 from collections import Counter
 from dataclasses import asdict
+from statistics import mean
 
-from config import DATA, METHODS, RESULTS
-from index import Encoder, build_index, read_index
-from metrics import score_query, summarize
-from search import make_chunks, search
+from index import DATA, Encoder, build_index, read_index
+from search import METHODS, predict
+
+RESULTS = DATA.parent / "results"
+
+
+def score_query(ranked_ids, gold_ids):
+    if not gold_ids:
+        raise ValueError("У вопроса должен быть хотя бы один эталонный раздел")
+    top10 = list(dict.fromkeys(ranked_ids))[:10]
+    for rank, sid in enumerate(top10, start=1):
+        if sid in gold_ids:
+            return {"first_rank": rank, "Hit@5": int(rank <= 5), "RR@10": 1 / rank}
+    return {"first_rank": None, "Hit@5": 0, "RR@10": 0.0}
+
+
+def summarize(rows):
+    """Промахи входят в среднее с нулевым баллом."""
+    groups = {"all": rows}
+    for row in rows:
+        groups.setdefault(row["type"], []).append(row)
+    return [
+        {
+            "group": kind,
+            "n": len(items),
+            "Hit@5": mean(row["Hit@5"] for row in items),
+            "MRR@10": mean(row["RR@10"] for row in items),
+        }
+        for kind, items in groups.items()
+    ]
 
 
 def validate(questions, sections):
@@ -46,17 +73,6 @@ def validate(questions, sections):
             raise ValueError(f"Эталон не соответствует типу вопроса {q['id']}")
 
 
-def predict(sections, vectors, queries):
-    chunks = {m: make_chunks(sections, m) for m in METHODS}
-    found = {}
-    for qid, query_vec in queries.items():
-        found[qid] = {
-            m: search(sections, chunks[m], vectors[m], query_vec, m)[:10]
-            for m in METHODS
-        }
-    return chunks, found
-
-
 def evaluate(questions, found):
     rankings, metrics = [], []
     for method in METHODS:
@@ -81,11 +97,10 @@ def write_csv(name, rows):
         writer.writerows(rows)
 
 
-def save_results(chunks, found, rankings, metrics):
+def save_results(chunks, rankings, metrics):
     RESULTS.mkdir(exist_ok=True)
     write_csv("rankings.csv", rankings)
     write_csv("metrics.csv", metrics)
-    (RESULTS / "details.json").write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
     with (RESULTS / "chunks.jsonl").open("w", encoding="utf-8") as f:
         for items in chunks.values():
             for chunk in items:
@@ -123,7 +138,8 @@ def main():
     args = parser.parse_args()
     questions = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
     queries = {q["id"]: q["question"] for q in questions}
-    sections, vectors = (build_index if args.rebuild else read_index)(queries)
+    load = build_index if args.rebuild else read_index
+    sections, vectors = load(queries)
     validate(questions, sections)
 
     if args.query:
@@ -139,7 +155,7 @@ def main():
     else:
         chunks, found = predict(sections, vectors, vectors["queries"])
         rankings, metrics = evaluate(questions, found)
-        save_results(chunks, found, rankings, metrics)
+        save_results(chunks, rankings, metrics)
         print(f"Разделов {len(sections)}, вопросов {len(questions)}.")
         for method, items in chunks.items():
             mixed = sum(len(c.parts) > 1 for c in items)
