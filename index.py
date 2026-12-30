@@ -14,7 +14,6 @@ INDEX = DATA / "vectors.json.gz"
 
 
 def signature(sections, queries):
-    # В индекс не попадают gold_ids, тип, ссылка и пояснение к вопросу.
     inputs = [PDF_SHA, MODEL_ID, REVISION, CHUNK_SIZE, sections, queries]
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
@@ -23,6 +22,8 @@ def read_index(queries):
     sections = json.loads(META.read_text(encoding="utf-8"))
     with gzip.open(INDEX, "rt", encoding="utf-8") as f:
         vectors = json.load(f)
+    if queries.keys() != vectors["queries"].keys():
+        raise ValueError("ID векторов запросов не соответствуют вопросам")
     if signature(sections, queries) != vectors["signature"]:
         raise ValueError("Входы изменились. Пересоберите индекс с --rebuild")
     return sections, vectors
@@ -42,7 +43,9 @@ class Encoder:
         self.tok.no_truncation()
         options = ort.SessionOptions()
         options.intra_op_num_threads = 3
-        self.model = ort.InferenceSession(str(weights), options, providers=["CPUExecutionProvider"])
+        self.model = ort.InferenceSession(
+            str(weights), options, providers=["CPUExecutionProvider"]
+        )
         self.prefix = self.tok.encode("passage:").ids[:-1]  # <s> + префикс
         self.eos = self.tok.token_to_id("</s>")
 
@@ -84,7 +87,7 @@ def prepare_sections(corpus, tokenizer):
 
 
 def build_index(queries):
-    """Единственный вход с вопросами — словарь id -> текст. Сравнения с эталоном ещё нет."""
+    """Кодируем фрагменты и тексты вопросов без эталонов."""
     corpus = extract()
     model = Encoder()
     sections, tokens = prepare_sections(corpus, model.tok)
@@ -95,7 +98,6 @@ def build_index(queries):
         vectors[method] = [model.passage(tokens[c.start:c.end]) for c in chunks]
     vectors["queries"] = {key: model.question(q) for key, q in queries.items()}
 
-    # Сохраняются векторы, а не готовые ответы. Для воспроизведения поиска хватит Python.
     raw = json.dumps(vectors, separators=(",", ":"), allow_nan=False).encode()
     META.write_text(json.dumps(sections, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     INDEX.write_bytes(gzip.compress(raw, compresslevel=5, mtime=0))

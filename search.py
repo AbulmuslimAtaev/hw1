@@ -1,4 +1,4 @@
-"""Разбиение, точный плотный поиск и агрегация. Эталонов здесь нет."""
+"""Разбиение текста, точный плотный поиск и агрегация по разделам."""
 from dataclasses import dataclass
 
 from config import CHUNK_SIZE, METHODS, PARENT_PENALTY
@@ -6,10 +6,11 @@ from config import CHUNK_SIZE, METHODS, PARENT_PENALTY
 
 @dataclass
 class Chunk:
+    """Интервал [start, end) и число токенов из каждого раздела."""
     chunk_id: str
-    start: int             # Включительно, от начала общего потока токенов.
-    end: int               # Не включительно.
-    parts: dict            # section_id -> число токенов из этого раздела.
+    start: int
+    end: int
+    parts: dict[str, int]
 
 
 def make_chunks(sections, method, size=CHUNK_SIZE):
@@ -17,14 +18,14 @@ def make_chunks(sections, method, size=CHUNK_SIZE):
     if method not in METHODS or size <= 0:
         raise ValueError("Неизвестный метод или неверный размер чанка")
     bounds = []
-    pos = 0
-    for s in sections:
-        end = pos + s["tokens"]
-        bounds.append((pos, end, s["section_id"]))
-        pos = end
+    total = 0
+    for section in sections:
+        end = total + section["tokens"]
+        bounds.append((total, end, section["section_id"]))
+        total = end
 
     if method == "baseline":
-        ranges = [(0, pos)]
+        ranges = [(0, total)]
         prefix = "B"
     else:
         ranges = [(a, b) for a, b, _ in bounds]
@@ -34,9 +35,11 @@ def make_chunks(sections, method, size=CHUNK_SIZE):
     for left, right in ranges:
         for start in range(left, right, size):
             end = min(start + size, right)
-            parts = {sid: min(end, b) - max(start, a)
-                     for a, b, sid in bounds if a < end and b > start}
-            chunks.append(Chunk(f"{prefix}{len(chunks)+1:04d}", start, end, parts))
+            parts = {
+                sid: min(end, b) - max(start, a)
+                for a, b, sid in bounds if a < end and b > start
+            }
+            chunks.append(Chunk(f"{prefix}{len(chunks) + 1:04d}", start, end, parts))
     return chunks
 
 
@@ -75,5 +78,5 @@ def aggregate(sections, chunks, scores, method, penalty=PARENT_PENALTY):
 
 def search(sections, chunks, vectors, query_vector, method):
     """Векторы E5 заранее нормированы. Их скалярное произведение равно косинусу."""
-    scores = [sum(a*b for a, b in zip(query_vector, vec)) for vec in vectors]
+    scores = [sum(a * b for a, b in zip(query_vector, vec, strict=True)) for vec in vectors]
     return aggregate(sections, chunks, scores, method)

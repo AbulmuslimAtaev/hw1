@@ -54,6 +54,7 @@ class RankingTest(unittest.TestCase):
         self.assertEqual(rows[0]["score"], 1.)
         self.assertEqual(len(rows), len({r["section_id"] for r in rows}))
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_dimensionality_mismatch(self):
+        chunks = make_chunks(self.nodes, "baseline", size=15)
+        with self.assertRaises(ValueError):
+            search(self.nodes, chunks, [[1., 0.]], [1.], "baseline")

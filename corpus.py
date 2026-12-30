@@ -11,7 +11,7 @@ from config import FIRST_PAGE, LAST_PAGE, PDF_SHA, PDF_URL, WORK
 
 
 def fetch(url, name, sha256):
-    """Файлы хранятся локально. Не используем случайно изменившийся источник."""
+    """Загружаем файл один раз, проверяем SHA-256 при каждом чтении."""
     WORK.mkdir(exist_ok=True)
     path = WORK / name
     candidate = path if path.exists() else path.with_suffix(".part")
@@ -82,14 +82,14 @@ def extract():
 
     sections = []
     for i, (begin, n, sid, title, size) in enumerate(nodes):
-        end = nodes[i+1][0] if i+1 < len(nodes) else len(whole)
+        end = nodes[i + 1][0] if i + 1 < len(nodes) else len(whole)
         if end < begin + size:
             raise ValueError("Нарушен порядок заголовков")
         last = max(p for p, off in offsets.items() if off < end)
         # Только собственный текст. Текст дочерних разделов не копируется родителю.
         sections.append(dict(section_id=sid, parent_id=sid.rpartition(".")[0] or None,
                              title=title, first_page=n, last_page=last,
-                             text=whole[begin+size:end].strip()))
+                             text=whole[begin + size:end].strip()))
     if len(sections) != 83 or nodes[0][0] != 0:
         raise ValueError("В выбранных главах ожидается 83 раздела")
     (WORK / "corpus.json").write_text(json.dumps(sections, ensure_ascii=False, indent=2)

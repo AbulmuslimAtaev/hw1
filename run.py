@@ -1,4 +1,4 @@
-"""Одна команда для ранжирования и проверки обеих систем."""
+"""Сравнение двух методов поиска по разделам PostgreSQL."""
 import argparse
 import csv
 import json
@@ -7,18 +7,18 @@ from dataclasses import asdict
 
 from config import DATA, METHODS, RESULTS
 from index import Encoder, build_index, read_index
-from metrics import evaluate, score_query
+from metrics import score_query, summarize
 from search import make_chunks, search
 
 
 def validate(questions, sections):
     nodes = {}
-    for s in sections:
-        sid = s["section_id"]
+    for section in sections:
+        sid = section["section_id"]
         parent = sid.rpartition(".")[0] or None
-        if sid in nodes or s["parent_id"] != parent or (parent and parent not in nodes):
+        if sid in nodes or section["parent_id"] != parent or (parent and parent not in nodes):
             raise ValueError(f"Ошибка дерева в {sid}")
-        nodes[sid] = s
+        nodes[sid] = section
 
     expected = {"local": 10, "hierarchical": 10, "cross-reference": 10}
     if Counter(q["type"] for q in questions) != expected:
@@ -28,86 +28,97 @@ def validate(questions, sections):
             raise ValueError(f"Повторяется {field}")
     for q in questions:
         gold = q["gold_ids"]
-        good = bool(gold) and len(set(gold)) == len(gold) and set(gold) <= nodes.keys()
-        if good and q["type"] == "local":
-            good = len(gold) == 1
-        elif good and q["type"] == "hierarchical":
-            good = len(gold) >= 2 and all(nodes[x]["parent_id"] == gold[0] for x in gold[1:])
-        elif good:
+        if not gold or len(set(gold)) != len(gold) or set(gold) - nodes.keys():
+            raise ValueError(f"Некорректные ID разделов у {q['id']}")
+        if q["type"] == "local":
+            valid = len(gold) == 1
+        elif q["type"] == "hierarchical":
+            valid = len(gold) >= 2 and all(nodes[x]["parent_id"] == gold[0] for x in gold[1:])
+        else:
             link = q["link"]
-            source = nodes[link["from"]]
-            good = (gold == [link["from"], link["to"]] and link["to"] in source["references"]
-                    and source["first_page"] <= link["pdf_page"] <= source["last_page"])
-        if not good:
-            raise ValueError(f"Проверить эталон {q['id']}")
+            source = nodes[gold[0]]
+            valid = (
+                gold == [link["from"], link["to"]]
+                and link["to"] in source["references"]
+                and source["first_page"] <= link["pdf_page"] <= source["last_page"]
+            )
+        if not valid:
+            raise ValueError(f"Эталон не соответствует типу вопроса {q['id']}")
 
 
 def predict(sections, vectors, queries):
-    """На этапе поиска известны лишь векторы. Оценивание идёт отдельно."""
     chunks = {m: make_chunks(sections, m) for m in METHODS}
     found = {}
     for qid, query_vec in queries.items():
-        found[qid] = {m: search(sections, chunks[m], vectors[m], query_vec, m)[:10]
-                      for m in METHODS}
+        found[qid] = {
+            m: search(sections, chunks[m], vectors[m], query_vec, m)[:10]
+            for m in METHODS
+        }
     return chunks, found
 
 
-def save_results(questions, chunks, found):
+def evaluate(questions, found):
+    rankings, metrics = [], []
+    for method in METHODS:
+        rows = []
+        for q in questions:
+            qid, gold = q["id"], q["gold_ids"]
+            top = [r["section_id"] for r in found[qid][method]]
+            rows.append({
+                "id": qid, "type": q["type"], "method": method,
+                "gold_ids": " ".join(gold), "top10": " ".join(top),
+                **score_query(top, gold),
+            })
+        rankings.extend(rows)
+        metrics.extend({"method": method, **row} for row in summarize(rows))
+    return rankings, metrics
+
+
+def write_csv(name, rows):
+    with (RESULTS / name).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def save_results(chunks, found, rankings, metrics):
     RESULTS.mkdir(exist_ok=True)
-    with (RESULTS / "chunks.jsonl").open("w", encoding="utf-8") as f:
-        for method in METHODS:
-            for c in chunks[method]:
-                print(json.dumps(asdict(c), ensure_ascii=False), file=f)
-
-    metrics = {}
-    columns = ["id", "type", "method", "gold_ids", "top10", "first_rank", "Hit@5", "RR@10"]
-    with (RESULTS / "rankings.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(columns)
-        for method in METHODS:
-            rankings = {}
-            for q in questions:
-                qid = q["id"]
-                gold = q["gold_ids"]
-                top = [r["section_id"] for r in found[qid][method]]
-                rankings[qid] = top
-                score = score_query(top, gold)
-                rank = next((i for i, sid in enumerate(top, 1) if sid in gold), None)
-                writer.writerow([qid, q["type"], method, " ".join(gold), " ".join(top),
-                                 rank, score["hit@5"], score["rr@10"]])
-            metrics[method] = evaluate(questions, rankings)
-
-    with (RESULTS / "metrics.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["method", "group", "n", "Hit@5", "MRR@10"])
-        print(f"{'method':18} {'group':17} {'n':>3}   Hit@5   MRR@10")
-        for method, groups in metrics.items():
-            for kind, row in groups.items():
-                n, hit, mrr = row["n"], row["Hit@5"], row["MRR@10"]
-                writer.writerow([method, kind, n, hit, mrr])
-                print(f"{method:18} {kind:17} {n:3} {hit:7.3f} {mrr:8.4f}")
+    write_csv("rankings.csv", rankings)
+    write_csv("metrics.csv", metrics)
     (RESULTS / "details.json").write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
+    with (RESULTS / "chunks.jsonl").open("w", encoding="utf-8") as f:
+        for items in chunks.values():
+            for chunk in items:
+                print(json.dumps(asdict(chunk)), file=f)
 
 
-def show(what, found, sections, gold=()):
+def show(question, found, sections, gold=()):
     names = {s["section_id"]: s["title"] for s in sections}
-    print("\n" + what)
+    print(question)
     if gold:
-        print("Эталон —", ", ".join(gold))
+        print("Эталоны (*) —", ", ".join(f"{sid} «{names[sid]}»" for sid in gold))
     for method, rows in found.items():
-        print(f"\n{method}")
-        for i, r in enumerate(rows, 1):
-            sid = r["section_id"]
-            via = "" if r["source_id"] == sid else " через " + r["source_id"]
-            print(f"{i:2} {'*' if sid in gold else ' '} {sid:10} {r['score']:.4f}  "
-                  f"{r['chunk_id']}{via}  {names[sid]}")
+        header = method
+        if gold:
+            score = score_query([r["section_id"] for r in rows], gold)
+            rank = score["first_rank"] or "вне топ-10"
+            header += (f"  |  первое совпадение — {rank}"
+                       f"  |  Hit@5 {score['Hit@5']}  |  RR@10 {score['RR@10']:.3f}")
+        print("\n" + header)
+        for i, row in enumerate(rows, 1):
+            sid = row["section_id"]
+            via = ""
+            if row["source_id"] != sid:
+                via = f" (через {row['source_id']}, собственная оценка {row['own_score']:.4f})"
+            print(f"{i:2} {'*' if sid in gold else ' '} {sid:10} {row['score']:.4f}  "
+                  f"{row['chunk_id']}  {names[sid]}{via}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rebuild", action="store_true", help="Заново извлечь PDF и запустить E5")
+    parser.add_argument("--rebuild", action="store_true", help="Пересобрать индекс из PDF")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--show", help="Разобрать один тестовый вопрос по ID, например X05")
+    mode.add_argument("--show", help="Разобрать один тестовый вопрос по ID, например X07")
     mode.add_argument("--query", help="Поиск по новому вопросу. Нужна модель E5")
     args = parser.parse_args()
     questions = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
@@ -124,16 +135,19 @@ def main():
             parser.error("Допустимые ID: L01–L10, H01–H10, X01–X10")
         q = next(q for q in questions if q["id"] == qid)
         _, found = predict(sections, vectors, {qid: vectors["queries"][qid]})
-        show(q["question"], found[qid], sections, q["gold_ids"])
+        show(f"{qid} · {q['question']}", found[qid], sections, q["gold_ids"])
     else:
-        if set(queries) != set(vectors["queries"]):
-            raise ValueError("ID векторов запросов не соответствуют вопросам")
         chunks, found = predict(sections, vectors, vectors["queries"])
+        rankings, metrics = evaluate(questions, found)
+        save_results(chunks, found, rankings, metrics)
         print(f"Разделов {len(sections)}, вопросов {len(questions)}.")
         for method, items in chunks.items():
             mixed = sum(len(c.parts) > 1 for c in items)
             print(f"{method}: чанков {len(items)}, из них пересекают границу {mixed}")
-        save_results(questions, chunks, found)
+        print(f"\n{'method':18} {'group':17} {'n':>3}   Hit@5   MRR@10")
+        for r in metrics:
+            print(f"{r['method']:18} {r['group']:17} {r['n']:3} "
+                  f"{r['Hit@5']:7.3f} {r['MRR@10']:8.4f}")
 
 
 if __name__ == "__main__":
