@@ -1,4 +1,4 @@
-"""Восстановление глав 5–7 по закладкам русского PDF PostgreSQL 17.6."""
+"""Извлечение глав 5, 6 и 7 из русского руководства PostgreSQL 17.6."""
 import hashlib
 import json
 import re
@@ -11,7 +11,7 @@ from config import FIRST_PAGE, LAST_PAGE, PDF_SHA, PDF_URL, WORK
 
 
 def fetch(url, name, sha256):
-    """Загружаем файл один раз, проверяем SHA-256 при каждом чтении."""
+    """Проверяем SHA-256 даже у файлов, которые уже есть на диске."""
     WORK.mkdir(exist_ok=True)
     path = WORK / name
     candidate = path if path.exists() else path.with_suffix(".part")
@@ -28,7 +28,7 @@ def fetch(url, name, sha256):
     with candidate.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if digest != sha256:
-        raise ValueError(f"Контрольная сумма {name} не совпала. Проверить источник: {url}")
+        raise ValueError(f"У файла {name} другая контрольная сумма. Проверьте источник {url}")
     if candidate != path:
         candidate.replace(path)
     return path
@@ -39,7 +39,7 @@ def normalise(text):
 
 
 def page_text(doc, page_no):
-    """Убираем повторные заголовки и номера страниц. В PDF перенос обозначен 0x02."""
+    """В этом PDF символ 0x02 отмечает перенос слова."""
     with closing(doc[page_no - 1]) as page:
         lines = page.get_textpage().get_text_bounded().splitlines()
     if lines[0].strip() in ("Определение данных", "Модификация данных", "Запросы"):
@@ -86,7 +86,7 @@ def extract():
         if end < begin + size:
             raise ValueError("Нарушен порядок заголовков")
         last = max(p for p, off in offsets.items() if off < end)
-        # Только собственный текст. Текст дочерних разделов не копируется родителю.
+        # Текст подраздела не дублируем в родительском разделе.
         sections.append(dict(section_id=sid, parent_id=sid.rpartition(".")[0] or None,
                              title=title, first_page=n, last_page=last,
                              text=whole[begin + size:end].strip()))

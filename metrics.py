@@ -1,4 +1,4 @@
-"""Оценка выдачи по первому найденному эталонному разделу."""
+"""Hit@5 и MRR@10 по первому совпадению с эталоном."""
 from statistics import mean
 
 
@@ -13,7 +13,7 @@ def score_query(ranked_ids, gold_ids):
 
 
 def summarize(rows):
-    """Каждый вопрос имеет одинаковый вес, включая промахи."""
+    """Промахи входят в среднее с нулевым баллом."""
     groups = {"all": rows}
     for row in rows:
         groups.setdefault(row["type"], []).append(row)

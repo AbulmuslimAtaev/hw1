@@ -1,4 +1,4 @@
-"""Разбиение текста, точный плотный поиск и агрегация по разделам."""
+"""Поиск по чанкам и ранжирование разделов."""
 from dataclasses import dataclass
 
 from config import CHUNK_SIZE, METHODS, PARENT_PENALTY
@@ -14,7 +14,7 @@ class Chunk:
 
 
 def make_chunks(sections, method, size=CHUNK_SIZE):
-    """Два способа нарезать один и тот же поток токенов без перекрытия."""
+    """Окно baseline может пересечь границу раздела. Окно structure-aware заканчивается на ней."""
     if method not in METHODS or size <= 0:
         raise ValueError("Неизвестный метод или неверный размер чанка")
     bounds = []
@@ -44,13 +44,13 @@ def make_chunks(sections, method, size=CHUNK_SIZE):
 
 
 def aggregate(sections, chunks, scores, method, penalty=PARENT_PENALTY):
-    """Для каждого раздела берём лучший чанк. По дереву идём от листьев к корням."""
+    """Сначала берём максимум по чанкам раздела, затем учитываем его потомков."""
     if len(chunks) != len(scores) or method not in METHODS:
         raise ValueError("Некорректные данные для агрегации")
     own = {}
     for chunk, score in zip(chunks, scores):
         for sid, length in chunk.parts.items():
-            # Смешанный чанк даёт оценку каждому пересечённому разделу.
+            # Если чанк общий, его балл получают все разделы из parts.
             if sid not in own or (score, length) > own[sid][:2]:
                 own[sid] = (score, length, chunk.chunk_id)
 
@@ -58,15 +58,15 @@ def aggregate(sections, chunks, scores, method, penalty=PARENT_PENALTY):
     values = {sid: own[sid][0] for sid in ids}
     origin = {sid: sid for sid in ids}
     if method == "structure-aware":
-        # В оглавлении родитель всегда расположен перед потомками.
+        # Обходим оглавление с конца, чтобы учесть всех потомков до обработки родителя.
         for s in reversed(sections):
             child, parent = s["section_id"], s["parent_id"]
             if parent and values[child] - penalty > values[parent]:
                 values[parent] = values[child] - penalty
                 origin[parent] = origin[child]
 
-    # При равенстве оценок выше раздел с большим вкладом в свой лучший чанк.
-    # При полном равенстве стабильная сортировка сохраняет порядок документа.
+    # При равных баллах сравниваем число своих токенов в лучшем чанке.
+    # Если совпало и оно, sorted сохранит порядок оглавления.
     ordered = sorted(ids, key=lambda sid: (-values[sid], -own[sid][1]))
     return [
         {"section_id": sid, "score": round(values[sid], 8),
@@ -77,6 +77,6 @@ def aggregate(sections, chunks, scores, method, penalty=PARENT_PENALTY):
 
 
 def search(sections, chunks, vectors, query_vector, method):
-    """Векторы E5 заранее нормированы. Их скалярное произведение равно косинусу."""
+    """После нормировки скалярное произведение равно косинусному сходству."""
     scores = [sum(a * b for a, b in zip(query_vector, vec, strict=True)) for vec in vectors]
     return aggregate(sections, chunks, scores, method)

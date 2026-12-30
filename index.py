@@ -1,4 +1,4 @@
-"""Построение локального индекса. Тяжёлые зависимости нужны только при пересчёте."""
+"""Векторы E5 для фрагментов руководства и вопросов."""
 import gzip
 import hashlib
 import json
@@ -25,12 +25,12 @@ def read_index(queries):
     if queries.keys() != vectors["queries"].keys():
         raise ValueError("ID векторов запросов не соответствуют вопросам")
     if signature(sections, queries) != vectors["signature"]:
-        raise ValueError("Входы изменились. Пересоберите индекс с --rebuild")
+        raise ValueError("Индекс устарел. Запустите run.py --rebuild.")
     return sections, vectors
 
 
 class Encoder:
-    """E5 на CPU. По одной последовательности за раз, без заполнения до общей длины."""
+    """E5 обрабатывает по одному тексту на CPU."""
 
     def __init__(self):
         import onnxruntime as ort
@@ -57,7 +57,7 @@ class Encoder:
         inputs = {"input_ids": batch, "attention_mask": np.ones_like(batch),
                   "token_type_ids": np.zeros_like(batch)}
         states = self.model.run(["last_hidden_state"], inputs)[0][0]
-        vector = states.mean(axis=0)  # Без padding, поэтому усредняем все токены.
+        vector = states.mean(axis=0)  # У текста нет токенов-заполнителей.
         return (vector / np.linalg.norm(vector)).tolist()
 
     def question(self, text):
@@ -68,7 +68,7 @@ class Encoder:
 
 
 def prepare_sections(corpus, tokenizer):
-    """Формируем единый поток и параллельную карту разделов с номерами страниц."""
+    """Длины разделов позволяют восстановить их границы в потоке токенов."""
     sections, tokens = [], []
     known = {s["section_id"] for s in corpus}
     for node in corpus:
@@ -78,7 +78,7 @@ def prepare_sections(corpus, tokenizer):
         ids = tokenizer.encode(text, add_special_tokens=False).ids
         data["tokens"] = len(ids)
         data["text_sha256"] = hashlib.sha256(text.encode()).hexdigest()
-        # Эти ссылки нужны для аудита разметки. Поиск о них ничего не знает.
+        # По ссылкам проверяем разметку вопросов типа cross-reference.
         targets = re.findall(r"(?:подраздел|раздел|глав)[а-я]*\s+(\d+(?:\.\d+)*)\b", body, re.I)
         data["references"] = list(dict.fromkeys(t for t in targets if t in known))
         sections.append(data)
@@ -87,7 +87,7 @@ def prepare_sections(corpus, tokenizer):
 
 
 def build_index(queries):
-    """Кодируем фрагменты и тексты вопросов без эталонов."""
+    """Сохраняем векторы чанков и вопросов для повторных запусков."""
     corpus = extract()
     model = Encoder()
     sections, tokens = prepare_sections(corpus, model.tok)

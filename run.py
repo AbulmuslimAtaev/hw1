@@ -1,4 +1,4 @@
-"""Сравнение двух методов поиска по разделам PostgreSQL."""
+"""Поиск по документации PostgreSQL с учётом оглавления и без него."""
 import argparse
 import csv
 import json
@@ -22,7 +22,7 @@ def validate(questions, sections):
 
     expected = {"local": 10, "hierarchical": 10, "cross-reference": 10}
     if Counter(q["type"] for q in questions) != expected:
-        raise ValueError("Для этого эксперимента требуется три группы по 10 вопросов")
+        raise ValueError("В каждой из трёх групп должно быть по 10 вопросов")
     for field in ("id", "question"):
         if len({q[field] for q in questions}) != len(questions):
             raise ValueError(f"Повторяется {field}")
@@ -96,13 +96,13 @@ def show(question, found, sections, gold=()):
     names = {s["section_id"]: s["title"] for s in sections}
     print(question)
     if gold:
-        print("Эталоны (*) —", ", ".join(f"{sid} «{names[sid]}»" for sid in gold))
+        print("Эталонные разделы (*)", ", ".join(f"{sid} «{names[sid]}»" for sid in gold))
     for method, rows in found.items():
         header = method
         if gold:
             score = score_query([r["section_id"] for r in rows], gold)
             rank = score["first_rank"] or "вне топ-10"
-            header += (f"  |  первое совпадение — {rank}"
+            header += (f"  |  позиция первого эталона {rank}"
                        f"  |  Hit@5 {score['Hit@5']}  |  RR@10 {score['RR@10']:.3f}")
         print("\n" + header)
         for i, row in enumerate(rows, 1):
@@ -118,7 +118,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild", action="store_true", help="Пересобрать индекс из PDF")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--show", help="Разобрать один тестовый вопрос по ID, например X07")
+    mode.add_argument("--show", help="Показать обе выдачи для вопроса по ID, например X09")
     mode.add_argument("--query", help="Поиск по новому вопросу. Нужна модель E5")
     args = parser.parse_args()
     questions = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
@@ -132,10 +132,10 @@ def main():
     elif args.show:
         qid = args.show.upper()
         if qid not in queries:
-            parser.error("Допустимые ID: L01–L10, H01–H10, X01–X10")
+            parser.error("Укажите букву L, H или X и номер от 01 до 10, например X09.")
         q = next(q for q in questions if q["id"] == qid)
         _, found = predict(sections, vectors, {qid: vectors["queries"][qid]})
-        show(f"{qid} · {q['question']}", found[qid], sections, q["gold_ids"])
+        show(f"{qid}  {q['question']}", found[qid], sections, q["gold_ids"])
     else:
         chunks, found = predict(sections, vectors, vectors["queries"])
         rankings, metrics = evaluate(questions, found)
@@ -143,7 +143,7 @@ def main():
         print(f"Разделов {len(sections)}, вопросов {len(questions)}.")
         for method, items in chunks.items():
             mixed = sum(len(c.parts) > 1 for c in items)
-            print(f"{method}: чанков {len(items)}, из них пересекают границу {mixed}")
+            print(f"{method}   всего чанков {len(items)}, из нескольких разделов {mixed}")
         print(f"\n{'method':18} {'group':17} {'n':>3}   Hit@5   MRR@10")
         for r in metrics:
             print(f"{r['method']:18} {r['group']:17} {r['n']:3} "

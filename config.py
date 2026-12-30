@@ -1,4 +1,4 @@
-"""Константы одного эксперимента. Для обоих методов используется один E5."""
+"""Источники и общие параметры обоих методов поиска."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -7,7 +7,7 @@ WORK = ROOT / "work"
 RESULTS = ROOT / "results"
 PDF_URL = "https://repo.postgrespro.ru/doc/pgsql/17.6/ru/postgres-A4.pdf"
 PDF_SHA = "7933302998e178d3f7107d7bb44029f16d81551365a5252fd05d3e06ed9a06ae"
-FIRST_PAGE, LAST_PAGE = 76, 158  # Нумерация с 1 в PDF, на листах 48–130.
+FIRST_PAGE, LAST_PAGE = 76, 158  # В печатной версии это страницы с 48-й по 130-ю.
 MODEL_ID = "Xenova/multilingual-e5-small"
 REVISION = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
 MODEL_URL = f"https://huggingface.co/{MODEL_ID}/resolve/{REVISION}"
