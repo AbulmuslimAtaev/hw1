@@ -1,0 +1,5 @@
+# Для полного пересчёта с PDF и весами, Python 3.12
+pypdfium2==5.13.0
+tokenizers==0.22.1
+onnxruntime==1.23.2
+numpy==2.3.5
