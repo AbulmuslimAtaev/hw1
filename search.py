@@ -8,7 +8,6 @@ METHODS = ("baseline", "structure-aware")
 
 @dataclass
 class Chunk:
-    """Интервал [start, end) и число токенов из каждого раздела."""
     chunk_id: str
     start: int
     end: int

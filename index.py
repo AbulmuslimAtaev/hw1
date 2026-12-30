@@ -43,14 +43,12 @@ def read_index(queries):
 
 
 def fetch(url, name, sha256):
-    """Проверяем SHA-256 даже у файлов, которые уже есть на диске."""
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / name
     candidate = path
     if not path.exists():
         candidate = path.with_suffix(".part")
         print(f"Загружаю {name}...", flush=True)
-        # curl использует системное хранилище сертификатов на macOS.
         if shutil.which("curl"):
             subprocess.run(["curl", "-L", "--fail", "--silent", "--show-error",
                             "--retry", "2", "--max-time", "180", url, "-o", str(candidate)],
