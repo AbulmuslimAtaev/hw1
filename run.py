@@ -62,7 +62,7 @@ def save_results(questions, chunks, found):
     metrics = {}
     columns = ["id", "type", "method", "gold_ids", "top10", "first_rank", "Hit@5", "RR@10"]
     with (RESULTS / "rankings.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(columns)
         for method in METHODS:
             rankings = {}
@@ -78,7 +78,7 @@ def save_results(questions, chunks, found):
             metrics[method] = evaluate(questions, rankings)
 
     with (RESULTS / "metrics.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["method", "group", "n", "Hit@5", "MRR@10"])
         print(f"{'method':18} {'group':17} {'n':>3}   Hit@5   MRR@10")
         for method, groups in metrics.items():

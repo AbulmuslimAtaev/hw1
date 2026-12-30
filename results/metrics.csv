@@ -1,0 +1,9 @@
+method,group,n,Hit@5,MRR@10
+baseline,all,30,0.9,0.7730952380952381
+baseline,local,10,0.8,0.7492857142857143
+baseline,hierarchical,10,1,0.875
+baseline,cross-reference,10,0.9,0.695
+structure-aware,all,30,0.9333333333333333,0.7944444444444444
+structure-aware,local,10,0.8,0.7
+structure-aware,hierarchical,10,1,0.9
+structure-aware,cross-reference,10,1,0.7833333333333333

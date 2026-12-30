@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import urllib.request
 from contextlib import closing
 
@@ -16,8 +17,14 @@ def fetch(url, name, sha256):
     candidate = path if path.exists() else path.with_suffix(".part")
     if not path.exists():
         print(f"Загружаю {name}...", flush=True)
-        with urllib.request.urlopen(url, timeout=120) as src, candidate.open("wb") as dst:
-            shutil.copyfileobj(src, dst)
+        # curl использует системное хранилище сертификатов на macOS.
+        if shutil.which("curl"):
+            subprocess.run(["curl", "-L", "--fail", "--silent", "--show-error",
+                            "--retry", "2", "--max-time", "180", url, "-o", str(candidate)],
+                           check=True)
+        else:
+            with urllib.request.urlopen(url, timeout=120) as src, candidate.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
     with candidate.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if digest != sha256:

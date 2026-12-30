@@ -1,0 +1,877 @@
+[
+  {
+    "section_id": "5",
+    "parent_id": null,
+    "title": "Определение данных",
+    "first_page": 76,
+    "last_page": 76,
+    "tokens": 116,
+    "text_sha256": "0a412d7c3a45ab8b48625cba6b2104158d868e3af87113d2e9524629ab3c688f",
+    "references": []
+  },
+  {
+    "section_id": "5.1",
+    "parent_id": "5",
+    "title": "Основы таблиц",
+    "first_page": 76,
+    "last_page": 77,
+    "tokens": 1072,
+    "text_sha256": "d97ee52ece9376b0e3debde6800dc7e2d98f8857054e513972b6f006892bc74e",
+    "references": [
+      "7",
+      "5.7",
+      "6"
+    ]
+  },
+  {
+    "section_id": "5.2",
+    "parent_id": "5",
+    "title": "Значения по умолчанию",
+    "first_page": 77,
+    "last_page": 78,
+    "tokens": 404,
+    "text_sha256": "97be2936e7184ca4a716cca8f7d1c88f3059f1d795b070082734c0e26afee3ed",
+    "references": [
+      "6"
+    ]
+  },
+  {
+    "section_id": "5.3",
+    "parent_id": "5",
+    "title": "Столбцы идентификации",
+    "first_page": 78,
+    "last_page": 79,
+    "tokens": 884,
+    "text_sha256": "4181f0da620bc1e5e8640f5e3fdd3f848e36782d7ad6d369f9d424d7719a952e",
+    "references": []
+  },
+  {
+    "section_id": "5.4",
+    "parent_id": "5",
+    "title": "Генерируемые столбцы",
+    "first_page": 79,
+    "last_page": 80,
+    "tokens": 1312,
+    "text_sha256": "16d33379fe03c306779cd9805db48d21eb657d9fa0701abe7f525367f0be1a72",
+    "references": []
+  },
+  {
+    "section_id": "5.5",
+    "parent_id": "5",
+    "title": "Ограничения",
+    "first_page": 80,
+    "last_page": 81,
+    "tokens": 187,
+    "text_sha256": "d489daa706f591c8300b10555e9f06957a9b2dddbb190d7e795f7397635636e9",
+    "references": []
+  },
+  {
+    "section_id": "5.5.1",
+    "parent_id": "5.5",
+    "title": "Ограничения-проверки",
+    "first_page": 81,
+    "last_page": 83,
+    "tokens": 1439,
+    "text_sha256": "badd64f5c2d22eddc0395c15dda740e7f6a50270d503b674a769335e35498f7a",
+    "references": []
+  },
+  {
+    "section_id": "5.5.2",
+    "parent_id": "5.5",
+    "title": "Ограничения NOT NULL",
+    "first_page": 83,
+    "last_page": 84,
+    "tokens": 411,
+    "text_sha256": "2af900536680d7ccd4c9ad34b2a28815c3e19d97476f0ea49a78f965375ce865",
+    "references": []
+  },
+  {
+    "section_id": "5.5.3",
+    "parent_id": "5.5",
+    "title": "Ограничения уникальности",
+    "first_page": 84,
+    "last_page": 85,
+    "tokens": 581,
+    "text_sha256": "411e49a296fe735ae30b115930a89d45700541d56e1bd2959f416d11e5db77a1",
+    "references": []
+  },
+  {
+    "section_id": "5.5.4",
+    "parent_id": "5.5",
+    "title": "Первичные ключи",
+    "first_page": 85,
+    "last_page": 86,
+    "tokens": 436,
+    "text_sha256": "c501ce56aa2dcecb6042280c7cbbba3e9c2f500f988525c03aa05a0e2f786a4e",
+    "references": []
+  },
+  {
+    "section_id": "5.5.5",
+    "parent_id": "5.5",
+    "title": "Внешние ключи",
+    "first_page": 86,
+    "last_page": 89,
+    "tokens": 2197,
+    "text_sha256": "20408d7f568a9c2db479dd7234e3f66ba63113b2bc4b596730612cf46b9bd747",
+    "references": [
+      "6"
+    ]
+  },
+  {
+    "section_id": "5.5.6",
+    "parent_id": "5.5",
+    "title": "Ограничения-исключения",
+    "first_page": 89,
+    "last_page": 89,
+    "tokens": 134,
+    "text_sha256": "fd5ce519ed549cfb04ec331488fb99c3e9369799b5f0619ed08b19a6b05849d4",
+    "references": []
+  },
+  {
+    "section_id": "5.6",
+    "parent_id": "5",
+    "title": "Системные столбцы",
+    "first_page": 89,
+    "last_page": 90,
+    "tokens": 603,
+    "text_sha256": "1487879825928239d8f41f0e0d6ab9e228192d3030a1af553b8e521b361d0c26",
+    "references": [
+      "5.12",
+      "5.11"
+    ]
+  },
+  {
+    "section_id": "5.7",
+    "parent_id": "5",
+    "title": "Изменение таблиц",
+    "first_page": 90,
+    "last_page": 90,
+    "tokens": 210,
+    "text_sha256": "0537c2dcbcde7798356d8b04bb8d4950c0f282ff59c4b05f25d4b6963d458a42",
+    "references": []
+  },
+  {
+    "section_id": "5.7.1",
+    "parent_id": "5.7",
+    "title": "Добавление столбца",
+    "first_page": 90,
+    "last_page": 91,
+    "tokens": 401,
+    "text_sha256": "adb63242db0d5bf2d1a3a8e8673a75566434d532448d39fcdd6486ea7ce79d83",
+    "references": []
+  },
+  {
+    "section_id": "5.7.2",
+    "parent_id": "5.7",
+    "title": "Удаление столбца",
+    "first_page": 91,
+    "last_page": 91,
+    "tokens": 144,
+    "text_sha256": "a29473074d75f292e068b1dfda2016e858eff5a0cfbf8f66a3a0b2dd2c165e11",
+    "references": [
+      "5.15"
+    ]
+  },
+  {
+    "section_id": "5.7.3",
+    "parent_id": "5.7",
+    "title": "Добавление ограничения",
+    "first_page": 91,
+    "last_page": 91,
+    "tokens": 150,
+    "text_sha256": "08243575e5e0d442a7469a1518ddb76cb96635219898f5ffeec7a458d4bad79e",
+    "references": []
+  },
+  {
+    "section_id": "5.7.4",
+    "parent_id": "5.7",
+    "title": "Удаление ограничения",
+    "first_page": 91,
+    "last_page": 92,
+    "tokens": 213,
+    "text_sha256": "41ab1906198c6dc5cff48e03f532a85873240eab58c31ae09223194a3a240c14",
+    "references": []
+  },
+  {
+    "section_id": "5.7.5",
+    "parent_id": "5.7",
+    "title": "Изменение значения по умолчанию",
+    "first_page": 92,
+    "last_page": 92,
+    "tokens": 167,
+    "text_sha256": "1de18ab30bb015eb10e92142524efbb0b766920b1ab5f20941fea2aa0f6eba0e",
+    "references": []
+  },
+  {
+    "section_id": "5.7.6",
+    "parent_id": "5.7",
+    "title": "Изменение типа данных столбца",
+    "first_page": 92,
+    "last_page": 92,
+    "tokens": 184,
+    "text_sha256": "98392c209de2eda517ceaf73e779d37d0a8633616395c5d115996ce095c05fc2",
+    "references": []
+  },
+  {
+    "section_id": "5.7.7",
+    "parent_id": "5.7",
+    "title": "Переименование столбца",
+    "first_page": 92,
+    "last_page": 92,
+    "tokens": 41,
+    "text_sha256": "4099a623d72c0abc4648bb757d0e5142e0ebb675b8cb5b2dd1a892f3cc91eef8",
+    "references": []
+  },
+  {
+    "section_id": "5.7.8",
+    "parent_id": "5.7",
+    "title": "Переименование таблицы",
+    "first_page": 92,
+    "last_page": 92,
+    "tokens": 27,
+    "text_sha256": "aa2e3bebd56bb828fd03739a93e6fc41e249d439630dddee8c83f0e491e76116",
+    "references": []
+  },
+  {
+    "section_id": "5.8",
+    "parent_id": "5",
+    "title": "Права",
+    "first_page": 92,
+    "last_page": 97,
+    "tokens": 3445,
+    "text_sha256": "42ed2e50a53d6bc1564a7bef41ff7b5f17f70ba6695d017dbfc1b7e10aa6f75e",
+    "references": []
+  },
+  {
+    "section_id": "5.9",
+    "parent_id": "5",
+    "title": "Политики защиты строк",
+    "first_page": 97,
+    "last_page": 103,
+    "tokens": 4243,
+    "text_sha256": "c3205ceb97191175be284bf57f077e0f703d31f83bfb0942b17aef616349d032",
+    "references": []
+  },
+  {
+    "section_id": "5.10",
+    "parent_id": "5",
+    "title": "Схемы",
+    "first_page": 103,
+    "last_page": 104,
+    "tokens": 427,
+    "text_sha256": "b95c43530398de184b5774ee38229ca3ac0f2d9608c8e89f91412404ff6cf90b",
+    "references": []
+  },
+  {
+    "section_id": "5.10.1",
+    "parent_id": "5.10",
+    "title": "Создание схемы",
+    "first_page": 104,
+    "last_page": 104,
+    "tokens": 418,
+    "text_sha256": "c14aefd0b8d1076b6165510b397852bdc262190c101eb935337f5d0209af1d17",
+    "references": [
+      "5.15",
+      "5.10.6"
+    ]
+  },
+  {
+    "section_id": "5.10.2",
+    "parent_id": "5.10",
+    "title": "Схема public",
+    "first_page": 104,
+    "last_page": 105,
+    "tokens": 91,
+    "text_sha256": "71e169e18f79e156d1ec8a1ff8c777d956ded977c69eef5cc69b5a84b4a4ac03",
+    "references": []
+  },
+  {
+    "section_id": "5.10.3",
+    "parent_id": "5.10",
+    "title": "Путь поиска схемы",
+    "first_page": 105,
+    "last_page": 106,
+    "tokens": 848,
+    "text_sha256": "6d9fe621599e176d3cfdd88ff7ea9918bf979f6bb6c4d5fe0ea4693ff180f4af",
+    "references": []
+  },
+  {
+    "section_id": "5.10.4",
+    "parent_id": "5.10",
+    "title": "Схемы и права",
+    "first_page": 106,
+    "last_page": 106,
+    "tokens": 237,
+    "text_sha256": "7385ff6362e20dace7864c9a718950b1eb6097898cedf8ddb15e86bcbd806bc7",
+    "references": []
+  },
+  {
+    "section_id": "5.10.5",
+    "parent_id": "5.10",
+    "title": "Схема системного каталога",
+    "first_page": 106,
+    "last_page": 106,
+    "tokens": 277,
+    "text_sha256": "309e4de2b81695c761d5effbefccd54900490d73aa36b129d698f72ece8602f9",
+    "references": []
+  },
+  {
+    "section_id": "5.10.6",
+    "parent_id": "5.10",
+    "title": "Шаблоны использования",
+    "first_page": 106,
+    "last_page": 107,
+    "tokens": 792,
+    "text_sha256": "0167e3984fc0c3341b9858f75e6390b9668caf66c1e612303ba935218c947406",
+    "references": []
+  },
+  {
+    "section_id": "5.10.7",
+    "parent_id": "5.10",
+    "title": "Переносимость",
+    "first_page": 107,
+    "last_page": 107,
+    "tokens": 216,
+    "text_sha256": "df4e17ef4cf6d9722adc30e324d18315776c21f60389d894180e9c193c0c6b64",
+    "references": []
+  },
+  {
+    "section_id": "5.11",
+    "parent_id": "5",
+    "title": "Наследование",
+    "first_page": 107,
+    "last_page": 110,
+    "tokens": 2076,
+    "text_sha256": "3ebdcea223f2a19336f393dcf502fe4dc7bb58d99992d4514332697847d0201c",
+    "references": [
+      "5.12",
+      "5.15",
+      "5.9",
+      "5.13"
+    ]
+  },
+  {
+    "section_id": "5.11.1",
+    "parent_id": "5.11",
+    "title": "Ограничения",
+    "first_page": 110,
+    "last_page": 111,
+    "tokens": 525,
+    "text_sha256": "b9b0132cfbbc6acc2924b40ba457bde2e88ebb529422a3f1f8ff6323279c321d",
+    "references": []
+  },
+  {
+    "section_id": "5.12",
+    "parent_id": "5",
+    "title": "Секционирование таблиц",
+    "first_page": 111,
+    "last_page": 111,
+    "tokens": 41,
+    "text_sha256": "060b5bc64bb30145dbfd1aee98936beb287ff166a10c6b082c69ac22c77587fb",
+    "references": []
+  },
+  {
+    "section_id": "5.12.1",
+    "parent_id": "5.12",
+    "title": "Обзор",
+    "first_page": 111,
+    "last_page": 112,
+    "tokens": 657,
+    "text_sha256": "01e0170221f501e060bb721f4f9cf233995d1874a03238a434c2bcc7e4fb7a13",
+    "references": []
+  },
+  {
+    "section_id": "5.12.2",
+    "parent_id": "5.12",
+    "title": "Декларативное секционирование",
+    "first_page": 112,
+    "last_page": 112,
+    "tokens": 482,
+    "text_sha256": "a40315afc76123523b58c3235bbedf03da8ae3313dddc2e0311a731b31c6637f",
+    "references": []
+  },
+  {
+    "section_id": "5.12.2.1",
+    "parent_id": "5.12.2",
+    "title": "Пример",
+    "first_page": 112,
+    "last_page": 114,
+    "tokens": 1227,
+    "text_sha256": "3e5d26e95b1bfdeff47a11e598f6e73b85a9e235b81645ff671b427840397604",
+    "references": []
+  },
+  {
+    "section_id": "5.12.2.2",
+    "parent_id": "5.12.2",
+    "title": "Обслуживание секций",
+    "first_page": 114,
+    "last_page": 116,
+    "tokens": 1546,
+    "text_sha256": "66935f05fdc5c98fb90f58dee27dd1518cf6f2172ec405f241c368809e8d7e62",
+    "references": []
+  },
+  {
+    "section_id": "5.12.2.3",
+    "parent_id": "5.12.2",
+    "title": "Ограничения",
+    "first_page": 116,
+    "last_page": 117,
+    "tokens": 813,
+    "text_sha256": "0d37ce96f71465ed3dff1837fff75920e0ae39834a59040a7c449bdba8683c40",
+    "references": [
+      "5.11"
+    ]
+  },
+  {
+    "section_id": "5.12.3",
+    "parent_id": "5.12",
+    "title": "Секционирование с использованием наследования",
+    "first_page": 117,
+    "last_page": 117,
+    "tokens": 251,
+    "text_sha256": "d8dfe6f80c1490c75818c232eadd0e8d9be86bdcc0463ff9a31bed2ae698076a",
+    "references": []
+  },
+  {
+    "section_id": "5.12.3.1",
+    "parent_id": "5.12.3",
+    "title": "Пример",
+    "first_page": 117,
+    "last_page": 120,
+    "tokens": 2062,
+    "text_sha256": "a96de7fb17413633d47cae402aa53f98405a27382493a243993756d45ed987b1",
+    "references": []
+  },
+  {
+    "section_id": "5.12.3.2",
+    "parent_id": "5.12.3",
+    "title": "Обслуживание таблиц, секционированных через наследование",
+    "first_page": 120,
+    "last_page": 120,
+    "tokens": 348,
+    "text_sha256": "f979f9cbbbb5a21a368ff9bd184f042ee6376e404d5ccb78eca7ce8652f45735",
+    "references": []
+  },
+  {
+    "section_id": "5.12.3.3",
+    "parent_id": "5.12.3",
+    "title": "Ограничения",
+    "first_page": 120,
+    "last_page": 121,
+    "tokens": 394,
+    "text_sha256": "4aa7e308cdb5c80f06ae8e8237f9ab1095cd9341e1f814aaa8f46001a1e53722",
+    "references": []
+  },
+  {
+    "section_id": "5.12.4",
+    "parent_id": "5.12",
+    "title": "Отсечение секций",
+    "first_page": 121,
+    "last_page": 122,
+    "tokens": 1320,
+    "text_sha256": "1905bd3365cbbd2e820307cefae4b37ead05f915686cc98eb66baf71e439f214",
+    "references": []
+  },
+  {
+    "section_id": "5.12.5",
+    "parent_id": "5.12",
+    "title": "Секционирование и исключение по ограничению",
+    "first_page": 122,
+    "last_page": 123,
+    "tokens": 727,
+    "text_sha256": "407328a4aaa3eea664e2772a900e9aa12a726a43ddc9d2f89b8762307afcc709",
+    "references": []
+  },
+  {
+    "section_id": "5.12.6",
+    "parent_id": "5.12",
+    "title": "Рекомендации по декларативному секционированию",
+    "first_page": 123,
+    "last_page": 124,
+    "tokens": 845,
+    "text_sha256": "2777ccdb060124b21b3f0a788ea9d9cf38620980db99cdc9e8f2db946ccc87c4",
+    "references": []
+  },
+  {
+    "section_id": "5.13",
+    "parent_id": "5",
+    "title": "Сторонние данные",
+    "first_page": 124,
+    "last_page": 124,
+    "tokens": 409,
+    "text_sha256": "5e7edfafe63ed111c8af39b4ce3b8e70b1a2bb7b4a102fb41cbf19300a6ec021",
+    "references": []
+  },
+  {
+    "section_id": "5.14",
+    "parent_id": "5",
+    "title": "Другие объекты баз данных",
+    "first_page": 124,
+    "last_page": 125,
+    "tokens": 141,
+    "text_sha256": "11ccc35eb1fb9093e1523ee3f06fb7712920fd6cb227d31f3a9a4c83917501e4",
+    "references": []
+  },
+  {
+    "section_id": "5.15",
+    "parent_id": "5",
+    "title": "Отслеживание зависимостей",
+    "first_page": 125,
+    "last_page": 126,
+    "tokens": 1009,
+    "text_sha256": "ddf8775703d1fbe67ffddca4163559c3e0e032311d2007fc232484c2592c33df",
+    "references": [
+      "5.5.5"
+    ]
+  },
+  {
+    "section_id": "6",
+    "parent_id": null,
+    "title": "Модификация данных",
+    "first_page": 127,
+    "last_page": 127,
+    "tokens": 80,
+    "text_sha256": "f7b0582bc69c811e9ae4728d83933ce33095aa0f3c35628edd5edb47e0721127",
+    "references": []
+  },
+  {
+    "section_id": "6.1",
+    "parent_id": "6",
+    "title": "Добавление данных",
+    "first_page": 127,
+    "last_page": 128,
+    "tokens": 716,
+    "text_sha256": "e9f29627c7101783650b2bdfec06fbb5db4a32c0632ce7a35772b6ea0bcb8cdd",
+    "references": [
+      "5",
+      "7"
+    ]
+  },
+  {
+    "section_id": "6.2",
+    "parent_id": "6",
+    "title": "Изменение данных",
+    "first_page": 128,
+    "last_page": 129,
+    "tokens": 635,
+    "text_sha256": "4b9f09b919225238e760c17d8c6504660211c2863acf7ac426774f7219c354f8",
+    "references": [
+      "5"
+    ]
+  },
+  {
+    "section_id": "6.3",
+    "parent_id": "6",
+    "title": "Удаление данных",
+    "first_page": 129,
+    "last_page": 129,
+    "tokens": 239,
+    "text_sha256": "96823a4927c7d7f0859e856d7786e43c1ee1d6f67354df5c55471329854538ae",
+    "references": []
+  },
+  {
+    "section_id": "6.4",
+    "parent_id": "6",
+    "title": "Возврат данных из изменённых строк",
+    "first_page": 129,
+    "last_page": 130,
+    "tokens": 733,
+    "text_sha256": "6a85ab95c59fa8fe311c6560c807e786562c1670e978f58454d8fa771457cbad",
+    "references": [
+      "7.3"
+    ]
+  },
+  {
+    "section_id": "7",
+    "parent_id": null,
+    "title": "Запросы",
+    "first_page": 131,
+    "last_page": 131,
+    "tokens": 45,
+    "text_sha256": "1d6dfcf829ca79bde303a12cb12c64acff9d84dd03e256d9bbfe1eabce995e74",
+    "references": []
+  },
+  {
+    "section_id": "7.1",
+    "parent_id": "7",
+    "title": "Обзор",
+    "first_page": 131,
+    "last_page": 131,
+    "tokens": 451,
+    "text_sha256": "07ec3f6770a6fee5290fd6a9c45a25fcf7d203853875dd0e5048c934db476f7c",
+    "references": [
+      "7.3"
+    ]
+  },
+  {
+    "section_id": "7.2",
+    "parent_id": "7",
+    "title": "Табличные выражения",
+    "first_page": 131,
+    "last_page": 131,
+    "tokens": 172,
+    "text_sha256": "285d6dc8931928549ce16f2a8b13262cf6835b05434eec5ddb93a36934c6034f",
+    "references": []
+  },
+  {
+    "section_id": "7.2.1",
+    "parent_id": "7.2",
+    "title": "Предложение FROM",
+    "first_page": 131,
+    "last_page": 132,
+    "tokens": 366,
+    "text_sha256": "2eccb951cf77f42453fc8d26719d60083e982f53c0c92363b4f76ee80b75499d",
+    "references": []
+  },
+  {
+    "section_id": "7.2.1.1",
+    "parent_id": "7.2.1",
+    "title": "Соединённые таблицы",
+    "first_page": 132,
+    "last_page": 135,
+    "tokens": 2341,
+    "text_sha256": "4016ce848c757816c4b0d78d3a1827e4a081c980d6ed8af7ff97fb43cebe7f9e",
+    "references": []
+  },
+  {
+    "section_id": "7.2.1.2",
+    "parent_id": "7.2.1",
+    "title": "Псевдонимы таблиц и столбцов",
+    "first_page": 135,
+    "last_page": 136,
+    "tokens": 601,
+    "text_sha256": "4717ed9cf2491837f1f445f3c34d99dfa855b34a00964a260cb0af5f6598e27e",
+    "references": []
+  },
+  {
+    "section_id": "7.2.1.3",
+    "parent_id": "7.2.1",
+    "title": "Подзапросы",
+    "first_page": 136,
+    "last_page": 137,
+    "tokens": 273,
+    "text_sha256": "1bc16f7665e50c32d159e13a93fa68ddb9eb15367a385efc1629bf03d2821810",
+    "references": [
+      "7.2.1.2",
+      "7.7"
+    ]
+  },
+  {
+    "section_id": "7.2.1.4",
+    "parent_id": "7.2.1",
+    "title": "Табличные функции",
+    "first_page": 137,
+    "last_page": 138,
+    "tokens": 1383,
+    "text_sha256": "26ebee32277441b329259bf1105532fcd3df7f7cf386de4656ccc76accc112b9",
+    "references": []
+  },
+  {
+    "section_id": "7.2.1.5",
+    "parent_id": "7.2.1",
+    "title": "Подзапросы LATERAL",
+    "first_page": 138,
+    "last_page": 139,
+    "tokens": 797,
+    "text_sha256": "90aea6c88f79a33d1ad6a6e515cb3723e3424cfa4ea01370f9a99ecfc11cf2fe",
+    "references": []
+  },
+  {
+    "section_id": "7.2.2",
+    "parent_id": "7.2",
+    "title": "Предложение WHERE",
+    "first_page": 139,
+    "last_page": 140,
+    "tokens": 736,
+    "text_sha256": "475a14095f27c3e88705eb889c15e12b89f576f67200f482a368252a771af1f0",
+    "references": []
+  },
+  {
+    "section_id": "7.2.3",
+    "parent_id": "7.2",
+    "title": "Предложения GROUP BY и HAVING",
+    "first_page": 140,
+    "last_page": 142,
+    "tokens": 1314,
+    "text_sha256": "f03a311464bbf046c205624fe4b630a8db8dd5ac4633e2c05e0ebd8c2ea85b95",
+    "references": [
+      "7.3.3"
+    ]
+  },
+  {
+    "section_id": "7.2.4",
+    "parent_id": "7.2",
+    "title": "GROUPING SETS, CUBE и ROLLUP",
+    "first_page": 142,
+    "last_page": 145,
+    "tokens": 1311,
+    "text_sha256": "31f1e35142586bd3454b32d9894e620dfd802608b27b3b145db67acb070d6fbf",
+    "references": []
+  },
+  {
+    "section_id": "7.2.5",
+    "parent_id": "7.2",
+    "title": "Обработка оконных функций",
+    "first_page": 145,
+    "last_page": 145,
+    "tokens": 300,
+    "text_sha256": "272f0a428c1963487ae58b48e17819243eac20d58355f79a70ea6531f2bea1c6",
+    "references": []
+  },
+  {
+    "section_id": "7.3",
+    "parent_id": "7",
+    "title": "Списки выборки",
+    "first_page": 146,
+    "last_page": 146,
+    "tokens": 98,
+    "text_sha256": "132c8565a882dccaab55834e8da7dbd341fa4a465eafded90d38c678ca6b9d4f",
+    "references": []
+  },
+  {
+    "section_id": "7.3.1",
+    "parent_id": "7.3",
+    "title": "Элементы списка выборки",
+    "first_page": 146,
+    "last_page": 146,
+    "tokens": 382,
+    "text_sha256": "f3386f9a4bb3f4ddaec6a1127e1856f43b97fee826f70bc083f42887866fbf7d",
+    "references": [
+      "7.2.1.2"
+    ]
+  },
+  {
+    "section_id": "7.3.2",
+    "parent_id": "7.3",
+    "title": "Метки столбцов",
+    "first_page": 146,
+    "last_page": 147,
+    "tokens": 366,
+    "text_sha256": "be7e475153a69e555fccc6ddd12b5c37f5007d77ded92258531d9550d4852ff2",
+    "references": [
+      "7.2.1.2"
+    ]
+  },
+  {
+    "section_id": "7.3.3",
+    "parent_id": "7.3",
+    "title": "DISTINCT",
+    "first_page": 147,
+    "last_page": 147,
+    "tokens": 347,
+    "text_sha256": "8f56852d88d3da603ab64690b7ff9e08e2e540ad0958d25089501e445f5c11b8",
+    "references": []
+  },
+  {
+    "section_id": "7.4",
+    "parent_id": "7",
+    "title": "Сочетание запросов (UNION, INTERSECT, EXCEPT)",
+    "first_page": 147,
+    "last_page": 148,
+    "tokens": 608,
+    "text_sha256": "9f7313507971c7b6b7bf5cef7b95719fcc9f7aa93b26be2ee4bb02fbd1b3d9df",
+    "references": []
+  },
+  {
+    "section_id": "7.5",
+    "parent_id": "7",
+    "title": "Сортировка строк (ORDER BY)",
+    "first_page": 148,
+    "last_page": 149,
+    "tokens": 848,
+    "text_sha256": "7a2e38bdc9398cb9f6243aaf23782c18b57ab6d4a53da82786588fefe0cb2cb0",
+    "references": []
+  },
+  {
+    "section_id": "7.6",
+    "parent_id": "7",
+    "title": "LIMIT и OFFSET",
+    "first_page": 149,
+    "last_page": 149,
+    "tokens": 445,
+    "text_sha256": "d10c9260ba2001bda1c9101b5a59d756ee99688be0468777770a199922e008d8",
+    "references": []
+  },
+  {
+    "section_id": "7.7",
+    "parent_id": "7",
+    "title": "Списки VALUES",
+    "first_page": 150,
+    "last_page": 150,
+    "tokens": 486,
+    "text_sha256": "f5a05273d675a2fda9f45328c1387ee852e9bd0ee8caa4fb5902dcaa4442fa7f",
+    "references": []
+  },
+  {
+    "section_id": "7.8",
+    "parent_id": "7",
+    "title": "Запросы WITH (Общие табличные выражения)",
+    "first_page": 150,
+    "last_page": 150,
+    "tokens": 133,
+    "text_sha256": "7e4831f2cc45d114c07108f2a935a8695082ea4e396b8f9af207426c417ca9bb",
+    "references": []
+  },
+  {
+    "section_id": "7.8.1",
+    "parent_id": "7.8",
+    "title": "SELECT в WITH",
+    "first_page": 150,
+    "last_page": 151,
+    "tokens": 266,
+    "text_sha256": "71793ce4e94e040cc838c4e970ac2ccec7df2ce4b2f97bcb2d75f29ca5c3cee0",
+    "references": []
+  },
+  {
+    "section_id": "7.8.2",
+    "parent_id": "7.8",
+    "title": "Рекурсивные запросы",
+    "first_page": 151,
+    "last_page": 152,
+    "tokens": 669,
+    "text_sha256": "1adb19bc31b10b6a942ba0f85d99bc739ad57a16f6733e4bb1f61b5c6cb295e7",
+    "references": []
+  },
+  {
+    "section_id": "7.8.2.1",
+    "parent_id": "7.8.2",
+    "title": "Порядок поиска",
+    "first_page": 152,
+    "last_page": 154,
+    "tokens": 1148,
+    "text_sha256": "3b7efd57cbb4c57d951d03e6826b09d026fdaf9a6e530d3c7fa0c3f719cc086e",
+    "references": []
+  },
+  {
+    "section_id": "7.8.2.2",
+    "parent_id": "7.8.2",
+    "title": "Выявление циклов",
+    "first_page": 154,
+    "last_page": 155,
+    "tokens": 1315,
+    "text_sha256": "7ef57f485aa00a56a66aa358111333fb327560a8ecf3298013c668a3e88a8b43",
+    "references": []
+  },
+  {
+    "section_id": "7.8.3",
+    "parent_id": "7.8",
+    "title": "Материализация общих табличных выражений",
+    "first_page": 156,
+    "last_page": 157,
+    "tokens": 865,
+    "text_sha256": "e029926a1cb6245f1f844f5e8aa17d63bd01025825e7bb20254b7fc298480fd9",
+    "references": []
+  },
+  {
+    "section_id": "7.8.4",
+    "parent_id": "7.8",
+    "title": "Изменение данных в WITH",
+    "first_page": 157,
+    "last_page": 158,
+    "tokens": 1090,
+    "text_sha256": "d851c3959fdec3825f19199ae96c2c215dd82ea34a8d064d4d99293ae474d6aa",
+    "references": [
+      "6.4"
+    ]
+  }
+]
